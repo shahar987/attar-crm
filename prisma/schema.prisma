@@ -1,0 +1,124 @@
+// Prisma schema for א.עטר קוסמטיקה CRM.
+//
+// This documents the data model as code and can be used for migrations
+// (`npx prisma migrate dev`) if you set DATABASE_URL in .env.local.
+//
+// NOTE: The app talks to the database through the Supabase JS client at
+// runtime — Prisma is NOT required for the app to run. The quickest way to
+// provision the database is `supabase/setup.sql` (tables + RLS + seed in one
+// shot). Prisma does not manage Supabase RLS policies, so if you migrate with
+// Prisma you must still add the RLS policies from setup.sql manually.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id       Int       @id @default(autoincrement())
+  name     String
+  products Product[]
+
+  @@map("categories")
+}
+
+model Shade {
+  id       Int       @id @default(autoincrement())
+  name     String
+  products Product[]
+
+  @@map("shades")
+}
+
+model MaterialName {
+  id       Int       @id @default(autoincrement())
+  name     String
+  products Product[]
+
+  @@map("material_names")
+}
+
+model Customer {
+  id          Int               @id @default(autoincrement())
+  fullName    String            @map("full_name")
+  companyName String            @map("company_name")
+  phone       String
+  status      String            @default("פוטנציאלי")
+  products    CustomerProduct[]
+  samples     CustomerSample[]
+
+  @@map("customers")
+}
+
+model Product {
+  id             Int               @id @default(autoincrement())
+  name           String
+  productionName String?           @map("production_name")
+  clientName     String?           @map("client_name")
+  batchNumber    String?           @map("batch_number")
+  notes          String?
+  categoryId     Int?              @map("category_id")
+  shadeId        Int?              @map("shade_id")
+  materialNameId Int?              @map("material_name_id")
+  texture        String?
+  packaging      String?
+  category       Category?         @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  shade          Shade?            @relation(fields: [shadeId], references: [id], onDelete: SetNull)
+  materialName   MaterialName?     @relation(fields: [materialNameId], references: [id], onDelete: SetNull)
+  samples        Sample[]
+  customers      CustomerProduct[]
+
+  @@map("products")
+}
+
+model Sample {
+  id             Int              @id @default(autoincrement())
+  name           String
+  productionName String?          @map("production_name")
+  clientName     String?          @map("client_name")
+  batchNumber    String?          @map("batch_number")
+  productId      Int?             @map("product_id")
+  feedbackStatus String           @default("ממתין לפידבק") @map("feedback_status")
+  product        Product?         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  customers      CustomerSample[]
+
+  @@map("samples")
+}
+
+model CustomerProduct {
+  id             Int       @id @default(autoincrement())
+  customerId     Int       @map("customer_id")
+  productId      Int       @map("product_id")
+  productionDate DateTime? @map("production_date") @db.Date
+  customer       Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  product        Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("customer_products")
+}
+
+model CustomerSample {
+  id           Int       @id @default(autoincrement())
+  customerId   Int       @map("customer_id")
+  sampleId     Int       @map("sample_id")
+  deliveryDate DateTime? @map("delivery_date") @db.Date
+  customer     Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  sample       Sample    @relation(fields: [sampleId], references: [id], onDelete: Cascade)
+
+  @@map("customer_samples")
+}
+
+model Activity {
+  id        Int      @id @default(autoincrement())
+  type      String?
+  text      String?
+  detail    String?
+  time      String?
+  icon      String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("activities")
+}
