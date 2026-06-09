@@ -65,7 +65,9 @@ export default function ProductsPage() {
     setDel(null);
   }
 
-  function ProductForm() {
+  // Render helper (NOT a nested component) — called as a function so React
+  // keeps the same DOM nodes across keystrokes and inputs don't lose focus.
+  function productFields() {
     return (
       <>
         <div className="form-grid-2">
@@ -183,11 +185,11 @@ export default function ProductsPage() {
 
       <Modal open={!!editTarget} onClose={() => setEdit(null)} title="עריכת מוצר"
         footer={<><button className="btn btn-primary" onClick={saveEdit}>שמור שינויים</button><button className="btn btn-ghost" onClick={() => setEdit(null)}>ביטול</button></>}>
-        <ProductForm />
+        {productFields()}
       </Modal>
       <Modal open={addOpen} onClose={() => setAdd(false)} title="הוספת מוצר חדש"
         footer={<><button className="btn btn-primary" onClick={doAdd}>הוסף מוצר</button><button className="btn btn-ghost" onClick={() => setAdd(false)}>ביטול</button></>}>
-        <ProductForm />
+        {productFields()}
       </Modal>
       <ConfirmModal open={!!delTarget} onClose={() => setDel(null)} onConfirm={doDelete} name={delTarget?.name || ''} />
     </>
